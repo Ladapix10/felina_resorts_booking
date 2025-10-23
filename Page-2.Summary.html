@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page 2: Booking Summary | Felina Resort</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Styles to maintain a cohesive look */
+        .booking-card {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+        }
+        .next-btn {
+            background: linear-gradient(45deg, #10b981, #059669);
+            transition: all 0.3s ease;
+        }
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(5, 150, 105, 0.3);
+        }
+    </style>
+</head>
+<body class="min-h-full bg-gradient-to-br from-blue-50 to-indigo-100 font-sans">
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-xl mx-auto bg-white rounded-3xl shadow-2xl p-8 md:p-10">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Your Booking Summary (Step 2 of 3)</h2>
+            
+            <div class="space-y-6">
+                <div class="bg-blue-100 p-4 rounded-xl shadow-inner">
+                    <p class="text-sm text-blue-700">Your Unique Booking Reference:</p>
+                    <p class="text-2xl font-extrabold text-blue-800" id="bookingRefDisplay">Kap-D#000000</p> 
+                    <input type="hidden" id="bookingRefInput" name="bookingRef">
+                </div>
+
+                <div class="border-b pb-4 text-gray-700">
+                    <p class="text-lg font-semibold mb-2">Trip Details</p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>Check-in: <span id="summaryCheckin" class="font-bold text-gray-800">...</span></div>
+                        <div>Check-out: <span id="summaryCheckout" class="font-bold text-gray-800">...</span></div>
+                        <div>Nights Stay: <span id="nightsCount" class="font-bold text-blue-600">0</span></div>
+                        <div>Guests: <span id="summaryGuests" class="font-bold text-gray-800"></span></div>
+                    </div>
+                    <input type="hidden" id="nightsInput">
+                </div>
+
+                <div class="bg-gray-50 rounded-xl p-6 border border-gray-200">
+                    <h3 class="font-extrabold text-gray-800 mb-4 text-2xl">Total Cost</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span>Subtotal (<span id="ratePerDay">X</span> nights @ ₱<span id="rateDisplay">0</span>/day):</span>
+                            <span id="summarySubtotal" class="font-medium text-gray-700">₱0.00</span>
+                            <input type="hidden" id="subtotalInput" name="subtotal">
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Tax (<span id="taxRateDisplay">12%</span>):</span>
+                            <span id="summaryTax" class="font-medium text-gray-700">₱0.00</span>
+                            <input type="hidden" id="taxInput" name="tax">
+                        </div>
+                        <hr class="border-blue-200 mt-4 mb-4">
+                        <div class="flex justify-between items-center text-2xl font-bold text-red-600">
+                            <span>Total:</span>
+                            <span id="summaryTotal">₱0.00</span>
+                            <input type="hidden" id="totalInput" name="total">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between pt-8">
+                <a href="Page-1.Booking.html" class="bg-gray-600 text-white font-semibold py-3 px-6 rounded-xl hover:bg-gray-700 transition-colors">
+                    ← Back
+                </a>
+                
+               <form id="summaryForm" action="Page-3.Guest-Details.html" method="POST">
+                    <input type="hidden" id="postBookingRef" name="bookingRef">
+                    <!-- <input type="hidden" id="postCheckin" name="checkin">
+                    <input type="hidden" id="postCheckout" name="checkout">
+                    <input type="hidden" id="postNights" name="nights">
+                    <input type="hidden" id="postAdults" name="adults">
+                    <input type="hidden" id="postChildren" name="children">
+                    <input type="hidden" id="postTotal" name="total"-->
+                    
+                    <button type="submit" class="next-btn text-white font-bold py-3 px-8 rounded-2xl text-lg shadow-lg group">
+                        Next
+                        <span class="block text-xs font-normal opacity-90 group-hover:opacity-100 transition-opacity">Guest Details</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // --- CONSTANTS & SETTINGS ---
+    const DEFAULT_ADULTS = 2; 
+    const DEFAULT_CHILDREN = 0;
+
+    function loadSettings() {
+        const defaultSettings = {
+            roomRate: 15000, taxPercent: 12, downpaymentPercent: 15
+        };
+        const storedSettings = JSON.parse(localStorage.getItem('adminSettings'));
+        if (storedSettings) {
+            storedSettings.roomRate = parseFloat(storedSettings.roomRate || defaultSettings.roomRate);
+            storedSettings.taxPercent = parseFloat(storedSettings.taxPercent || defaultSettings.taxPercent);
+            storedSettings.downpaymentPercent = parseFloat(storedSettings.downpaymentPercent || defaultSettings.downpaymentPercent);
+            return storedSettings;
+        }
+        return defaultSettings;
+    }
+
+    function formatCurrency(amount) {
+        return `₱${parseFloat(amount).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+    }
+
+    function dateDiffInDays(a, b) {
+        const MS_PER_DAY = 1000 * 60 * 60 * 24;
+        const dateA = new Date(a.getTime());
+        const dateB = new Date(b.getTime());
+        dateA.setUTCHours(0, 0, 0, 0);
+        dateB.setUTCHours(0, 0, 0, 0);
+        const utc1 = Date.UTC(dateA.getFullYear(), dateA.getMonth(), dateA.getDate());
+        const utc2 = Date.UTC(dateB.getFullYear(), dateB.getMonth(), dateB.getDate());
+        return Math.floor((utc2 - utc1) / MS_PER_DAY);
+    }
+
+    function getUrlParams() {
+        const urlParams = new URLSearchParams(window.location.search);
+        return {
+            checkin: urlParams.get('checkin'),
+            checkout: urlParams.get('checkout')
+        };
+    }
+    
+    // Placeholder function (actual unique ID generated by Google App Script)
+    function generateBookingRef() {
+        return `Kap-D#PLACEHOLDER`; 
+    }
+
+    // ----------------------------------------------------------------------
+    // CORE FUNCTION (Final Stabilized Version)
+    // ----------------------------------------------------------------------
+    function calculateAndDisplaySummary() {
+        // Initialize all variables at the top of the function scope
+        let bookingRef = generateBookingRef();
+        let params = getUrlParams();
+        let settings = loadSettings(); 
+        let nights = 0;
+        let total = 0;
+        
+        try {
+            const DYNAMIC_RATE_PER_DAY = settings.roomRate;
+            const DYNAMIC_TAX_RATE = settings.taxPercent / 100;
+            
+            if (!params.checkin || !params.checkout) {
+                console.error('Data missing from URL. Cannot proceed with calculation.');
+                document.getElementById('bookingRefDisplay').textContent = 'ERROR: No Dates Selected';
+                return;
+            }
+
+            const checkin = new Date(params.checkin + 'T00:00:00'); 
+            const checkout = new Date(params.checkout + 'T00:00:00');
+            
+            nights = dateDiffInDays(checkin, checkout); // Assign to outer nights variable
+            
+            if (nights <= 0) {
+                 console.error('Invalid date range. Check-out must be after check-in.');
+                 document.getElementById('bookingRefDisplay').textContent = 'ERROR: Invalid Date Range';
+                 return;
+            }
+
+            // Calculations
+            const subtotal = nights * DYNAMIC_RATE_PER_DAY;
+            const tax = subtotal * DYNAMIC_TAX_RATE;
+            total = subtotal + tax; // Assign to outer total variable
+
+            // --- 1. Display Reference ---
+            document.getElementById('bookingRefDisplay').textContent = bookingRef;
+
+            // --- 2. Display Details ---
+            const dateFormat = { month: 'short', day: 'numeric', year: 'numeric' };
+            document.getElementById('summaryCheckin').textContent = checkin.toLocaleDateString('en-US', dateFormat);
+            document.getElementById('summaryCheckout').textContent = checkout.toLocaleDateString('en-US', dateFormat);
+            document.getElementById('nightsCount').textContent = nights;
+            document.getElementById('summaryGuests').textContent = `${DEFAULT_ADULTS} Adults, ${DEFAULT_CHILDREN} Children (Default)`;
+            
+            // --- 3. Display Costs ---
+            document.getElementById('rateDisplay').textContent = formatCurrency(DYNAMIC_RATE_PER_DAY).substring(1); 
+            document.getElementById('ratePerDay').textContent = nights;
+            document.getElementById('taxRateDisplay').textContent = `${settings.taxPercent.toFixed(0)}%`; 
+            
+            document.getElementById('summarySubtotal').textContent = formatCurrency(subtotal);
+            document.getElementById('summaryTax').textContent = formatCurrency(tax);
+            document.getElementById('summaryTotal').textContent = formatCurrency(total);
+            
+        } catch (error) {
+            document.getElementById('bookingRefDisplay').textContent = 'CRITICAL ERROR';
+            document.getElementById('summaryCheckin').textContent = `JS failed to run: ${error.message}`;
+            console.error("Critical Error during Summary Calculation:", error);
+            return; // Exit if calculation fails
+        }
+        
+        // ----------------------------------------------------------------------
+        // 💡 CRITICAL FIX: URL Encoding Logic (Runs ONLY if try block succeeded)
+        // ----------------------------------------------------------------------
+        const dataToPass = {
+            bookingRef: bookingRef,
+            checkin: params.checkin,
+            checkout: params.checkout,
+            nights: nights,
+            adults: DEFAULT_ADULTS,     
+            children: DEFAULT_CHILDREN, 
+            total: total.toFixed(2),
+        };
+        
+        // Convert object to a base64 encoded string for URL transport
+        const encodedData = btoa(JSON.stringify(dataToPass));
+
+        // Update the form action to pass the encoded data to Page 3
+        document.getElementById('summaryForm').action = `Page-3.Guest-Details.html?bookingData=${encodedData}`;
+        // Note: The hidden fields are no longer needed since data is passed via URL
+    }
+
+    // Run the function when the page loads
+    document.addEventListener('DOMContentLoaded', calculateAndDisplaySummary);
+</script>
+</body>
+</html>

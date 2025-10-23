@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page 3: Guest Details | Felina Resort</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .input-focus:focus {
+            outline: 2px solid #3b82f6;
+            border-color: #3b82f6;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .checkout-btn {
+            background: linear-gradient(45deg, #f97316, #ea580c);
+            transition: all 0.3s ease;
+        }
+        .checkout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(234, 88, 12, 0.4);
+        }
+    </style>
+</head>
+<body class="min-h-full bg-gradient-to-br from-blue-50 to-indigo-100 font-sans">
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-2xl p-8 md:p-10">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">Guest & Reservation Details (Step 3 of 3)</h2>
+            
+            <div class="bg-gray-100 p-4 rounded-xl text-sm mb-6 border-l-4 border-blue-500">
+                <p>Booking Ref: <span id="displayRef" class="font-semibold text-blue-800">...</span> | Total: <span id="displayTotal" class="font-semibold text-red-600">...</span></p>
+                <p>Dates: <span id="displayDates" class="font-medium">...</span> | Guests: <span id="displayGuests" class="font-medium">...</span></p>
+            </div>
+            
+            <form id="guestDetailsForm" action="Page-4.Payment-Form.html" method="POST">
+                
+                <h3 class="text-xl font-semibold mb-4 border-b pb-2 text-gray-700">1. Contact Information</h3>
+                
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label for="firstName" class="block text-sm font-semibold mb-2">First Name</label>
+                        <input type="text" id="firstName" name="firstName" placeholder="Juan" class="input-focus w-full px-4 py-3 rounded-xl text-gray-800 border transition-all duration-300" required>
+                    </div>
+                    <div>
+                        <label for="lastName" class="block text-sm font-semibold mb-2">Last Name</label>
+                        <input type="text" id="lastName" name="lastName" placeholder="Dela Cruz" class="input-focus w-full px-4 py-3 rounded-xl text-gray-800 border transition-all duration-300" required>
+                    </div>
+                    <div>
+                        <label for="phone" class="block text-sm font-semibold mb-2">Phone</label>
+                        <input type="tel" id="phone" name="phone" placeholder="+63 9xx xxxxxxx" class="input-focus w-full px-4 py-3 rounded-xl text-gray-800 border transition-all duration-300" required>
+                    </div>
+                    <div>
+                        <label for="email" class="block text-sm font-semibold mb-2">Email</label>
+                        <input type="email" id="email" name="email" placeholder="juan.dela.cruz@example.com" class="input-focus w-full px-4 py-3 rounded-xl text-gray-800 border transition-all duration-300" required>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <label for="address" class="block text-sm font-semibold mb-2">Address</label>
+                    <input type="text" id="address" name="address" placeholder="House/Bldg No., Street, Brgy, City, Province" class="input-focus w-full px-4 py-3 rounded-xl text-gray-800 border transition-all duration-300" required>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div>
+                        <label for="dateOfBirth" class="block text-sm font-semibold mb-2">Date of Birth</label>
+                        <input type="date" id="dateOfBirth" name="dateOfBirth" class="input-focus w-full px-4 py-3 rounded-xl text-gray-800 border transition-all duration-300" required>
+                    </div>
+                    <div>
+                        <label for="occasion" class="block text-sm font-semibold mb-2">Occasion (Optional)</label>
+                        <input type="text" id="occasion" name="occasion" placeholder="Honeymoon, Birthday, Team Building, etc." class="input-focus w-full px-4 py-3 rounded-xl text-gray-800 border transition-all duration-300">
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-semibold mb-4 border-b pb-2 text-gray-700">2. Special Requests</h3>
+
+                <div class="mb-8">
+                    <label for="requests" class="block text-sm font-semibold mb-2">Additional Requests</label>
+                    <textarea id="requests" name="requests" rows="4" placeholder="e.g., Requesting a room with a sea view, early check-in, etc." class="input-focus w-full px-4 py-3 rounded-xl text-gray-800 border transition-all duration-300"></textarea>
+                </div>
+
+                <input type="hidden" id="bookingRef" name="bookingRef">
+                <input type="hidden" id="checkin" name="checkin">
+                <input type="hidden" id="checkout" name="checkout">
+                <input type="hidden" id="nights" name="nights">
+                <input type="hidden" id="adults" name="adults">
+                <input type="hidden" id="children" name="children">
+                <input type="hidden" id="total" name="total">
+
+                <div class="flex justify-between pt-6">
+                    <button type="button" onclick="confirmCancel()" class="bg-red-600 text-white font-semibold py-3 px-6 rounded-xl hover:bg-red-700 transition-colors">
+                        Cancel (Delete All Data)
+                    </button>
+                    <button type="submit" class="checkout-btn text-white font-bold py-4 px-12 rounded-2xl text-lg shadow-lg">
+                        Checkout →
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+<script>
+    // Helper function to format currency
+    function formatCurrency(amount) {
+        return `₱${parseFloat(amount).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+    }
+    
+    // CRITICAL FUNCTION: Retrieve and decode data from URL
+    function getDataFromUrl() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const encodedData = urlParams.get('bookingData');
+        if (encodedData) {
+            // Decode the base64 string back into a JavaScript object
+            const jsonString = atob(encodedData);
+            return JSON.parse(jsonString);
+        }
+        console.error("No booking data found in URL.");
+        return null;
+    }
+
+    // NEW CRITICAL FUNCTION: Captures all form data and saves to sessionStorage
+    function saveAllDataToSession(event) {
+        event.preventDefault(); 
+
+        // 1. Retrieve base reservation data from the temporary session key
+        const summaryDataString = sessionStorage.getItem('felinaBookingSummary');
+        const reservationData = summaryDataString ? JSON.parse(summaryDataString) : {};
+
+        // 2. Collect Guest Details
+        const guestData = {
+            firstName: document.getElementById('firstName').value,
+            lastName: document.getElementById('lastName').value,
+            phone: document.getElementById('phone').value,
+            email: document.getElementById('email').value,
+            address: document.getElementById('address').value,
+            dateOfBirth: document.getElementById('dateOfBirth').value || 'N/A',
+            adults: document.getElementById('adults').value,
+            children: document.getElementById('children').value,
+            occasion: document.getElementById('occasion').value || 'N/A',
+            requests: document.getElementById('requests').value || 'None',
+        };
+
+        // 3. Combine all data and save to final session storage key
+        const fullReservation = { ...reservationData, ...guestData };
+        sessionStorage.setItem('felinaCurrentBooking', JSON.stringify(fullReservation));
+        
+        // Redirect manually to Page 4
+        window.location.href = 'Page-4.Payment-Form.html';
+    }
+
+
+    function populateFieldsAndSetupHandler() {
+        try {
+            const urlData = getDataFromUrl(); 
+            
+            if (!urlData) {
+                document.getElementById('displayRef').textContent = 'ERROR: RELOAD PAGE 1';
+                document.getElementById('displayTotal').textContent = '₱0.00';
+                console.error("Critical: URL Data Missing. Ensure Page 2 redirect worked.");
+                return;
+            }
+
+            // CRITICAL: Save the Page 2 summary data immediately to session storage
+            sessionStorage.setItem('felinaBookingSummary', JSON.stringify(urlData));
+            
+            // --- Display a Mini-Summary ---
+            const totalFormatted = formatCurrency(urlData.total);
+            const checkinDate = new Date(urlData.checkin + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            const checkoutDate = new Date(urlData.checkout + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            
+            // Update display fields
+            document.getElementById('displayRef').textContent = urlData.bookingRef;
+            document.getElementById('displayTotal').textContent = totalFormatted;
+            document.getElementById('displayDates').textContent = `${checkinDate} to ${checkoutDate} (${urlData.nights} nights)`;
+            document.getElementById('displayGuests').textContent = `${urlData.adults} Adults, ${urlData.children} Children`;
+            
+            // Initialize the Guest Spinners
+            document.getElementById('adults').value = urlData.adults;
+            document.getElementById('children').value = urlData.children;
+
+            // Set up the submission handler to use the new session saving logic
+            document.getElementById('guestDetailsForm').addEventListener('submit', saveAllDataToSession);
+
+        } catch (error) {
+            document.getElementById('displayRef').textContent = 'CRITICAL ERROR';
+            console.error("Critical Error during Page 3 setup:", error);
+        }
+    }
+
+    // Spinner logic
+    function changeCount(type, change) {
+        const inputElement = document.getElementById(type);
+        const currentValue = parseInt(inputElement.value);
+        const min = parseInt(inputElement.min);
+        const max = parseInt(inputElement.max);
+        
+        const newValue = currentValue + change;
+        
+        if (newValue >= min && newValue <= max) {
+            inputElement.value = newValue;
+        }
+    }
+
+    function confirmCancel() {
+        const confirmed = confirm("WARNING: Are you sure you want to cancel? All entered reservation and guest details will be deleted.");
+        if (confirmed) {
+            sessionStorage.removeItem('felinaCurrentBooking');
+            sessionStorage.removeItem('felinaBookingSummary'); 
+            window.location.href = 'Page-1.Booking.html';
+        }
+    }
+
+    // Run the initialization function
+    document.addEventListener('DOMContentLoaded', populateFieldsAndSetupHandler);
+</script>
+</body>
+</html>
